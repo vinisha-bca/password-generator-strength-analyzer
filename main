@@ -1,0 +1,330 @@
+import secrets
+import string
+
+HISTORY_FILE = "passwords.txt"
+
+common_passwords = [
+    "123456",
+    "password",
+    "admin",
+    "qwerty",
+    "abc123",
+    "welcome"
+]
+
+
+def get_account_rules(account):
+
+    if account == "1":
+        return "Banking", 12
+
+    elif account == "2":
+        return "Email", 10
+
+    elif account == "3":
+        return "Social Media", 8 
+    elif account == "4":
+
+     custom_account = input( "Enter Your Account Type: ")
+
+    while True:
+
+        sensitive = input("Is this a sensitive account? (Y/N): " ).upper()
+
+        if sensitive == "Y":
+            return custom_account, 12
+
+        elif sensitive == "N":
+            return custom_account, 8
+
+        print("Please enter Y or N.")
+
+        print(  "Invalid choice. Please enter Y or N."  )
+        return None, None
+
+
+def generate_password(length):
+
+    characters = (
+        string.ascii_uppercase +
+        string.ascii_lowercase +
+        string.digits +
+        string.punctuation
+    )
+
+    while True:
+
+        password = ''.join(
+            secrets.choice(characters)
+            for _ in range(length)
+        )
+
+        if (
+            any(c.isupper() for c in password)
+            and any(c.islower() for c in password)
+            and any(c.isdigit() for c in password)
+            and any(c in string.punctuation for c in password)
+        ):
+            return password
+
+
+def save_password(account_name, password):
+
+    with open(HISTORY_FILE, "a") as file:
+        file.write(f"{account_name} | {password}\n")
+
+
+def view_history():
+
+    try:
+
+        with open(HISTORY_FILE, "r") as file:
+
+            data = file.read()
+
+            print("\n===== PASSWORD HISTORY =====")
+
+            if data:
+                print(data)
+            else:
+                print("No passwords saved.")
+
+    except FileNotFoundError:
+
+        print("No password history found.")
+
+
+def check_password_reuse(password):
+
+    try:
+
+        with open(HISTORY_FILE, "r") as file:
+
+            for line in file:
+
+                parts = line.strip().split("|")
+
+                if len(parts) == 2:
+
+                    saved_password = parts[1].strip()
+
+                    if saved_password == password:
+                        return True
+
+    except FileNotFoundError:
+        pass
+
+    return False
+
+
+def check_strength(password):
+
+    has_upper = any(c.isupper() for c in password)
+    has_lower = any(c.islower() for c in password)
+    has_digit = any(c.isdigit() for c in password)
+    has_symbol = any(c in string.punctuation for c in password)
+
+    if (
+        len(password) >= 8
+        and has_upper
+        and has_lower
+        and has_digit
+        and has_symbol
+    ):
+        return "Strong"
+
+    elif len(password) >= 6:
+        return "Medium"
+
+    return "Weak"
+
+
+def is_strong_password(password):
+
+    return (
+        len(password) >= 8
+        and any(c.isupper() for c in password)
+        and any(c.islower() for c in password)
+        and any(c.isdigit() for c in password)
+        and any(c in string.punctuation for c in password)
+    )
+
+
+def security_analysis(password, name):
+
+    print("\n===== SECURITY REPORT =====")
+
+    print("Strength :", check_strength(password))
+
+    if password.lower() in common_passwords:
+        print("Common Password : YES")
+    else:
+        print("Common Password : NO")
+
+    if name.lower() in password.lower():
+        print("Contains Personal Info : YES")
+    else:
+        print("Contains Personal Info : NO")
+
+    if check_password_reuse(password):
+        print("Password Reused : YES")
+    else:
+        print("Password Reused : NO")
+
+
+def recommendations(password, name, account_name):
+
+    print("\n===== RECOMMENDATIONS =====")
+
+    found = False
+
+    if len(password) < 8:
+        print("- Increase password length")
+        found = True
+
+    if not any(c.isupper() for c in password):
+        print("- Add uppercase letters")
+        found = True
+
+    if not any(c.islower() for c in password):
+        print("- Add lowercase letters")
+        found = True
+
+    if not any(c.isdigit() for c in password):
+        print("- Add numbers")
+        found = True
+
+    if not any(c in string.punctuation for c in password):
+        print("- Add special symbols")
+        found = True
+
+    if password.lower() in common_passwords:
+        print("- Avoid commonly used passwords")
+        found = True
+
+    if name.lower() in password.lower():
+        print("- Avoid using your name")
+        found = True
+
+    if account_name == "Banking" and len(password) < 12:
+        print("- Banking passwords should be at least 12 characters")
+        found = True
+
+    elif account_name == "Email" and len(password) < 10:
+        print("- Email passwords should be at least 10 characters")
+        found = True
+
+    elif account_name == "Social Media" and len(password) < 8:
+        print("- Social media passwords should be at least 8 characters")
+        found = True
+
+    if not found:
+        print("- Password follows recommended security practices")
+
+while True:
+
+    print("\n===== SECUREPASS =====")
+    print("1. Create Account Password")
+    print("2. View Password History")
+    print("3. Exit")
+
+    while True:
+
+        choice = input("Enter Choice: ")
+
+        if choice in ["1", "2", "3"]:
+            break
+
+        print("Invalid choice. Please enter 1, 2 or 3.")
+
+    if choice == "1":
+
+        name = input("\nEnter Your Name: ")
+
+        print("\nSelect Account")
+        print("1. Banking")
+        print("2. Email")
+        print("3. Social Media")
+        print("4. Other (Custom Account)")
+
+        while True:
+
+            account = input("Enter Choice: ")
+            if account not in ["1", "2", "3", "4"]:
+                print("Invalid choice. Please enter 1, 2, 3 or 4.")
+                continue
+            break
+        account_name, min_length = get_account_rules(account)
+            
+
+            
+        print("\nChoose Method")
+        print("1. Generate Automatically")
+        print("2. Use My Own Password")
+
+        while True:
+
+            method = input("Enter Choice: ")
+
+            if method in ["1", "2"]:
+                break
+
+            print("Invalid choice. Please enter 1 or 2.")
+
+        if method == "1":
+
+            password = generate_password(min_length)
+
+            while check_password_reuse(password):
+                password = generate_password(min_length)
+
+            print("\nGenerated Password :", password)
+
+            security_analysis(password, name)
+            recommendations(password, name, account_name)
+
+            save_password(account_name, password)
+
+            print("\nPassword saved successfully.")
+
+        elif method == "2":
+
+            while True:
+
+                password = input("\nEnter Password: ")
+
+                if check_password_reuse(password):
+
+                    print("\nWARNING!")
+                    print("This password has already been used.")
+                    print("Please enter a different password.")
+
+                    continue
+
+                security_analysis(password, name)
+
+                recommendations(password, name, account_name)
+
+                if not is_strong_password(password):
+
+                    print("\nPassword Status : NOT ACCEPTED")
+                    print("Please improve your password.")
+
+                    continue
+
+                print("\nPassword Status : ACCEPTED")
+
+                save_password(account_name, password)
+
+                print("Password saved successfully.")
+
+                break
+
+    elif choice == "2":
+
+        view_history()
+
+    elif choice == "3":
+
+        print("Exiting Program...")
+        break
